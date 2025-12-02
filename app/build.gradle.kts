@@ -27,24 +27,25 @@ android {
             )
         }
     }
+
+    // ⬅️ FIX: SAMAIN VERSI JAVA/JVM TARGET
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17 // ⬅️ GANTI KE 17
+        targetCompatibility = JavaVersion.VERSION_17 // ⬅️ GANTI KE 17
     }
     kotlinOptions {
-        jvmTarget = "11"
+        jvmTarget = "17" // ⬅️ GANTI KE "17"
     }
+
+    // ... (Blok-blok lain jika ada)
 }
 
 dependencies {
-
+    // Dependencies yang pakai libs.
     implementation(libs.androidx.recyclerview)
     implementation(libs.glide)
-    implementation(libs.retrofit)
-    implementation(libs.converter.moshi)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
-    kapt(libs.moshi.kotlin.codegen)
     implementation(libs.androidx.lifecycle.livedata.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -56,4 +57,10 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+
+    // Retrofit & Moshi (FIXED: Hardcode untuk menghindari error libs.versions.toml)
+    implementation(libs.retrofit)
+    implementation("com.squareup.retrofit2:converter-moshi:2.9.0")
+    implementation("com.squareup.moshi:moshi-kotlin:1.15.0")
+    kapt("com.squareup.moshi:moshi-kotlin-codegen:1.15.0")
 }
