@@ -4,12 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.test_lab_week_12.data.MovieRepository
 import com.example.test_lab_week_12.model.Movie
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.map // ⬅️ Perlu import map
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -37,19 +36,19 @@ class MovieViewModel (private val movieRepository: MovieRepository)
                     // 1. Ambil Tahun Saat Ini (Filter)
                     val currentYear = Calendar.getInstance().get(Calendar.YEAR).toString()
 
-                    // 2. Terapkan Filter & Sorting (ASSIGNMENT KELAR DI SINI)
+                    // 2. Terapkan Filter & Sorting (ASSIGNMENT FIX)
                     movies
                         .filter { movie ->
+                            // Filter: Hanya film yang rilis di tahun saat ini
                             movie.releaseDate?.startsWith(currentYear) == true
                         }
+                        // Sort: Diurutkan secara menurun berdasarkan popularity
                         .sortedByDescending { it.popularity }
                 }
                 .catch {
-                    // catch is a terminal operator that catches exceptions from the Flow
                     _error.value = "An exception occurred: ${it.message}"
                 }
                 .collect {
-                    // collect is a terminal operator that collects the values from the Flow
                     _popularMovies.value = it
                 }
         }
