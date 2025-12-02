@@ -10,7 +10,12 @@ import com.example.test_lab_week_12.data.MovieRepository
 import com.example.test_lab_week_12.model.Movie
 import com.example.test_lab_week_12.viewmodel.MovieViewModel
 import com.google.android.material.snackbar.Snackbar
-import java.util.Calendar
+// Tambahan import untuk Flow dari Part 2
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.Lifecycle
+import kotlinx.coroutines.launch
+import java.util.Calendar // Tetap dibutuhkan jika ada logic filter
 
 class MainActivity : AppCompatActivity() {
     private val movieAdapter by lazy {
@@ -30,6 +35,7 @@ class MainActivity : AppCompatActivity() {
 
         val movieRepository = (application as MovieApplication).movieRepository
 
+        // Inisiasi MovieViewModel (Ini sama di Part 1 dan Part 2)
         val movieViewModel = ViewModelProvider(
             this, object: ViewModelProvider.Factory {
                 override fun <T: ViewModel> create (modelClass: Class<T>): T{
@@ -38,26 +44,31 @@ class MainActivity : AppCompatActivity() {
             }
         )[MovieViewModel::class.java]
 
-        // Observe LiveData Popular Movies (Termasuk Filter Data)
-        movieViewModel.popularMovies.observe(this) { popularMovies ->
-            val currentYear = Calendar.getInstance().get(Calendar.YEAR).toString()
+        // ⬅️ START: Menggantikan LiveData Observer (KODE DARI PART 2)
+        lifecycleScope.launch { // [cite: 220]
+            repeatOnLifecycle (Lifecycle.State.STARTED) { // [cite: 222]
 
-            movieAdapter.addMovies(
-                popularMovies
-                    .filter { movie ->
-                        movie.releaseDate?.startsWith(currentYear) == true
+                launch { // [cite: 223]
+                    // collect the list of movies from the StateFlow [cite: 224]
+                    movieViewModel.popularMovies.collect { movies ->
+                        // add the List of movies to the adapter [cite: 225]
+                        movieAdapter.addMovies (movies)
                     }
-                    .sortedByDescending { it.popularity }
-            )
-        }
+                }
 
-        // Observe LiveData Error
-        movieViewModel.error.observe(this) { error ->
-            if (error.isNotEmpty()) {
-                Snackbar.make(recyclerView, error, Snackbar.LENGTH_LONG).show()
+                launch { // [cite: 229]
+                    // collect the error message from the StateFlow [cite: 230]
+                    movieViewModel.error.collect { error ->
+                        // if an error occurs, show a Snackbar with the error message [cite: 231]
+                        if (error.isNotEmpty()) Snackbar // [cite: 232]
+                            .make(
+                                recyclerView, error, Snackbar.LENGTH_LONG // [cite: 234]
+                            ).show() // [cite: 235]
+                    }
+                }
             }
         }
-    }
+    } // ⬅️ FIX: HARUS ADA PENUTUP onCreate() DI SINI
 
     private fun openMovieDetails(movie: Movie) {
         val intent = Intent(this, DetailsActivity::class.java).apply {
